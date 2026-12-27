@@ -1,5 +1,5 @@
 // Deja la app disponible sin internet. Al cambiar algún archivo, subí el número de versión.
-const VERSION = 'gastos-v4';
+const VERSION = 'gastos-v5';
 const FILES = ['./', 'index.html', 'config.js', 'datos.js', 'estilos.css', 'manifest.webmanifest', 'lib/chart.js', 'lib/lucide.js', 'lib/inter.woff2', 'iconos/icono-180.png', 'iconos/icono-192.png', 'iconos/icono-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
