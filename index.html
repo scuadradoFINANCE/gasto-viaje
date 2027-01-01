@@ -374,7 +374,7 @@
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div class="flex-1 min-w-[180px]">
             <label for="cfg-pres" class="block text-xs font-semibold text-slate-600 mb-1.5">Total para los dos, en USD</label>
-            <input id="cfg-pres" type="number" inputmode="decimal" step="1" min="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm font-semibold" />
+            <input id="cfg-pres" type="text" inputmode="decimal" autocomplete="off" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm font-semibold" />
           </div>
           <button onclick="saveBudget()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition"><i data-lucide="save" class="w-4 h-4"></i> Guardar presupuesto</button>
         </div>
@@ -392,7 +392,7 @@
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">ARS por 1 USD</label>
             <div class="relative">
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">$</span>
-              <input id="cfg-ars" type="number" step="0.01" min="0.01" class="w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm font-semibold" />
+              <input id="cfg-ars" type="text" inputmode="decimal" autocomplete="off" class="w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm font-semibold" />
             </div>
             <p class="text-[11px] text-slate-400 mt-1">Ej: 1655 pesos = 1 USD</p>
           </div>
@@ -400,7 +400,7 @@
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">USD por 1 EUR</label>
             <div class="relative">
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">€</span>
-              <input id="cfg-eur" type="number" step="0.001" min="0.001" class="w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm font-semibold" />
+              <input id="cfg-eur" type="text" inputmode="decimal" autocomplete="off" class="w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm font-semibold" />
             </div>
             <p class="text-[11px] text-slate-400 mt-1">Ej: 1 EUR = 1.07 USD</p>
           </div>
@@ -408,7 +408,7 @@
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">USD por 1 GBP</label>
             <div class="relative">
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">£</span>
-              <input id="cfg-gbp" type="number" step="0.001" min="0.001" class="w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm font-semibold" />
+              <input id="cfg-gbp" type="text" inputmode="decimal" autocomplete="off" class="w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm font-semibold" />
             </div>
             <p class="text-[11px] text-slate-400 mt-1">Ej: 1 GBP = 1.28 USD</p>
           </div>
@@ -495,7 +495,7 @@
           <div class="grid grid-cols-3 gap-2.5">
             <div class="col-span-2">
               <label for="exp-amount" class="block text-xs font-semibold text-slate-700 mb-1">Monto original</label>
-              <input id="exp-amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" oninput="updateLiveUsdPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold" />
+              <input id="exp-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" oninput="updateLiveUsdPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm font-semibold" />
             </div>
             <div>
               <label for="exp-currency" class="block text-xs font-semibold text-slate-700 mb-1">Moneda</label>
@@ -722,6 +722,21 @@
     }
 
     // ==================== CURRENCY & FORMATTING ====================
+    // Lee montos con coma o con punto: 30,6 · 30.6 · 1.234,56 · 262.618 (con 2 decimales, 3 cifras tras el separador son miles).
+    function leerMonto(text, dec = 2) {
+      const s = String(text ?? '').replace(/[^\d.,]/g, '');
+      const at = Math.max(s.lastIndexOf(','), s.lastIndexOf('.'));
+      if (at < 0) return Number(s) || 0;
+      const head = s.slice(0, at), tail = s.slice(at + 1), sep = s[at];
+      const miles = head.includes(sep) || (!/[.,]/.test(head) && dec < 3 && tail.length === 3 && Number(head) > 0);
+      const n = Number(miles ? s.replace(/[.,]/g, '') : head.replace(/[.,]/g, '') + '.' + tail) || 0;
+      return Number(n.toFixed(dec));
+    }
+
+    function escribirMonto(n, dec = 2) {
+      return n ? String(Number(Number(n).toFixed(dec))).replace('.', ',') : '';
+    }
+
     function convertToUSD(amount, currency) {
       const val = parseFloat(amount) || 0;
       if (currency === 'USD') return val;
@@ -1212,21 +1227,21 @@
 
     // ==================== RENDER: CONFIG ====================
     function renderConfig() {
-      document.getElementById('cfg-pres').value = config.pres;
-      document.getElementById('cfg-ars').value = state.fx.ARS;
-      document.getElementById('cfg-eur').value = state.fx.EUR;
-      document.getElementById('cfg-gbp').value = state.fx.GBP;
+      document.getElementById('cfg-pres').value = escribirMonto(config.pres);
+      document.getElementById('cfg-ars').value = escribirMonto(state.fx.ARS);
+      document.getElementById('cfg-eur').value = escribirMonto(state.fx.EUR, 4);
+      document.getElementById('cfg-gbp').value = escribirMonto(state.fx.GBP, 4);
       document.getElementById('fx-origen').textContent = config.fxFecha ? `Cotizaciones del ${config.fxFecha.split('-').reverse().join('/')}.` : 'Cotizaciones cargadas a mano.';
     }
 
     async function saveBudget() {
-      const pres = parseFloat(document.getElementById('cfg-pres').value);
+      const pres = leerMonto(document.getElementById('cfg-pres').value);
       if (!(pres > 0)) { showToast('El presupuesto tiene que ser mayor que cero.', 'error'); return; }
       if (await writeDoc('config/main', { ...config, pres })) showToast('Presupuesto guardado');
     }
 
     async function saveFxConfig() {
-      const [ars, eur, gbp] = ['cfg-ars', 'cfg-eur', 'cfg-gbp'].map(id => parseFloat(document.getElementById(id).value));
+      const [ars, eur, gbp] = ['cfg-ars', 'cfg-eur', 'cfg-gbp'].map(id => leerMonto(document.getElementById(id).value, id === 'cfg-ars' ? 2 : 4));
       if (!(ars > 0 && eur > 0 && gbp > 0)) { showToast('Las cotizaciones tienen que ser mayores que cero.', 'error'); return; }
       if (await writeDoc('config/main', { ...config, ars, eur, gbp, fxFecha: '' })) showToast('Cotizaciones actualizadas');
     }
@@ -1244,7 +1259,7 @@
         document.getElementById('exp-title').value = exp.title;
         document.getElementById('exp-category').value = exp.category;
         document.getElementById('exp-status').value = exp.status;
-        document.getElementById('exp-amount').value = exp.amount || '';
+        document.getElementById('exp-amount').value = escribirMonto(exp.amount);
         document.getElementById('exp-currency').value = exp.currency;
         document.getElementById('exp-method').value = exp.method;
         document.getElementById('exp-last4').value = exp.last4 || '';
@@ -1298,22 +1313,22 @@
     }
 
     function updateLiveUsdPreview() {
-      const amount = document.getElementById('exp-amount').value;
+      const amount = leerMonto(document.getElementById('exp-amount').value);
       const currency = document.getElementById('exp-currency').value;
       const old = state.expenses.find(e => e.id === document.getElementById('exp-id').value);
-      const usd = old && old.amount === (parseFloat(amount) || 0) && old.currency === currency ? old.usdAmount : convertToUSD(amount, currency);
+      const usd = old && old.amount === amount && old.currency === currency ? old.usdAmount : convertToUSD(amount, currency);
       document.getElementById('live-usd-preview').textContent = `${formatUSD(usd)} USD`;
     }
 
     async function handleExpenseSubmit(e) {
       e.preventDefault();
-      if (!document.getElementById('exp-id').value && !(parseFloat(document.getElementById('exp-amount').value) > 0)) {
+      if (!document.getElementById('exp-id').value && !(leerMonto(document.getElementById('exp-amount').value) > 0)) {
         showToast('Escribí el monto.', 'error');
         document.getElementById('exp-amount').focus();
         return;
       }
       const id = document.getElementById('exp-id').value;
-      const amount = parseFloat(document.getElementById('exp-amount').value) || 0;
+      const amount = leerMonto(document.getElementById('exp-amount').value);
       const currency = document.getElementById('exp-currency').value;
       const payer = document.querySelector('input[name="exp-payer"]:checked')?.value || 'Sin asignar';
 
